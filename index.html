@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>성경 바로보기</title>
+<meta name="description" content="한 장으로 읽는 성경 66권 길잡이. 66권·1,189장의 배경과 구조, 주제와 적용 질문, 연표와 지도, 통독 체크와 묵상 메모를 한 화면에서.">
+<meta name="theme-color" content="#FAF5EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110D" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="성경 바로보기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#view">본문으로 건너뛰기</a>
+
+<div class="app" id="app">
+  <header class="topbar" id="topbar">
+    <button class="tb-btn tb-back" id="btnBack" type="button" aria-label="뒤로">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="tb-title" id="tbTitle">
+      <span class="tb-kicker" id="tbKicker">성경 66권 · 1,189장</span>
+      <span class="tb-main" id="tbMain">성경 바로보기</span>
+    </div>
+    <div class="tb-actions">
+      <button class="tb-btn" id="btnFont" type="button" aria-label="글자 크기">
+        <span class="aa">Aa</span>
+      </button>
+      <button class="tb-btn" id="btnTheme" type="button" aria-label="화면 테마">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="i-moon"><path d="M20 14.4A8.4 8.4 0 1 1 9.6 4a6.9 6.9 0 0 0 10.4 10.4z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="i-auto"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 0 0 16.8z" class="fill"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="view" id="view" tabindex="-1"></main>
+
+  <nav class="tabbar" id="tabbar" aria-label="주요 화면">
+    <a href="#/" data-tab="home" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-4.6v-5.6H9.6V21H5a1 1 0 0 1-1-1z"/></svg>
+      <span>홈</span>
+    </a>
+    <a href="#/toc" data-tab="toc" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.4h7M4 12h7M4 17.6h7M15 5.6l1.6 1.6L20 3.8"/><path d="M15 11.4l1.6 1.6L20 9.6"/><path d="M15 17.2l1.6 1.6L20 15.4"/></svg>
+      <span>66권</span>
+    </a>
+    <a href="#/timeline" data-tab="timeline" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16"/><circle cx="5" cy="7.6" r="1.9"/><circle cx="5" cy="16.4" r="1.9"/><path d="M9 7.6h10M9 16.4h7"/></svg>
+      <span>연표</span>
+    </a>
+    <a href="#/maps" data-tab="maps" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.4 3.8 6.2v13.4L9 17.8l6 1.8 5.2-1.8V4.4L15 6.2z"/><path d="M9 4.4v13.4M15 6.2v13.4"/></svg>
+      <span>지도</span>
+    </a>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-sheet-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grip"></div>
+    <h2 id="sheetTitle">화면 설정</h2>
+    <div class="set-row">
+      <div class="set-label"><b>글자 크기</b><span>본문 글자를 키우거나 줄입니다</span></div>
+      <div class="seg seg-sm" id="segFont" role="group" aria-label="글자 크기">
+        <button type="button" data-fs="s">작게</button>
+        <button type="button" data-fs="m">보통</button>
+        <button type="button" data-fs="l">크게</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="set-label"><b>화면 테마</b><span>기기 설정을 따르거나 직접 고릅니다</span></div>
+      <div class="seg seg-sm" id="segTheme" role="group" aria-label="화면 테마">
+        <button type="button" data-theme-set="auto">자동</button>
+        <button type="button" data-theme-set="light">밝게</button>
+        <button type="button" data-theme-set="dark">어둡게</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="set-label"><b>읽음 표시</b><span id="readSummary">0 / 66권</span></div>
+      <button type="button" class="btn-ghost" id="btnResetRead">전체 해제</button>
+    </div>
+    <p class="sheet-foot">체크와 메모는 이 기기의 브라우저에만 저장됩니다. 앱을 지우면 함께 사라집니다.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
