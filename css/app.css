@@ -282,6 +282,7 @@ html[data-theme="dark"] .tb-btn .i-moon{display:block}
   appearance:none;-webkit-appearance:none;
 }
 .search input::placeholder{color:var(--muted);opacity:.85}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
 .search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:none;place-items:center;border-radius:50%;color:var(--muted);background:var(--bg2)}
 .search.has .clear{display:grid}
