@@ -1,5 +1,7 @@
 /* 성경 바로보기 — 오프라인 캐시 (모든 경로는 이 파일 기준 상대경로) */
-var CACHE = 'bible66-web-v1';
+var CACHE = 'bible66-web-v2';
+var CHAPTERS = [];
+for (var i = 1; i <= 66; i++) CHAPTERS.push('./data/chapters/' + (i < 10 ? '0' + i : i) + '.json');
 var ASSETS = [
   './',
   './index.html',
@@ -12,7 +14,7 @@ var ASSETS = [
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './manifest.json'
-];
+].concat(CHAPTERS);
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

@@ -13,7 +13,7 @@
 
   var KEY = 'bible66.state.v1';
   var ST = { read: {}, memo: {}, note: {}, prefs: { theme: 'auto', fs: 'm' } };
-  var UI = { q: '', test: 'all', map: 'world', zoom: { world: 1.5, canaan: 1 }, fit: false, tl: 'ot' };
+  var UI = { q: '', test: 'all', map: 'world', zoom: { world: 1.5, canaan: 1 }, fit: false, tl: 'ot', chView: 'full' };
 
   var view = document.getElementById('view');
   var topbar = document.getElementById('topbar');
@@ -24,6 +24,7 @@
   var sheet = document.getElementById('sheet');
   var toastEl = document.getElementById('toast');
   var mapCache = {};
+  var chapterCache = {};
 
   /* ---------------- storage ---------------- */
   function load() {
@@ -489,6 +490,14 @@
       '<div class="sect" style="--c:' + c + '"><h2>핵심 요약</h2><p>' + esc(b.summary) + '</p></div>' +
       '<div class="sect struct" style="--c:' + c + '"><h2>구조 · 장 구분<span class="hint">전체 ' + b.ch + '장</span></h2>' +
       '<div class="struct-bar">' + segs + '</div><ul class="struct-legend">' + legend + '</ul></div>' +
+      '<div class="sect chs' + (UI.chView === 'title' ? ' compact' : '') + '" id="chs" style="--c:' + c + '">' +
+      '<h2>장별 내용 요약<span class="hint">총 ' + b.ch + '장</span></h2>' +
+      '<div class="chs-tools">' +
+      '<div class="seg seg-sm chseg" role="group" aria-label="장별 요약 보기">' +
+      '<button type="button" data-chview="full" aria-pressed="' + (UI.chView !== 'title') + '">요약까지</button>' +
+      '<button type="button" data-chview="title" aria-pressed="' + (UI.chView === 'title') + '">제목만</button>' +
+      '</div></div>' + jumpHTML(b.ch) +
+      '<ol class="chlist" id="chList"><li class="ch-skel">장별 요약을 불러오는 중…</li></ol></div>' +
       '<div class="sect" style="--c:' + c + '"><h2>주요 주제 · 인물 · 상징</h2><div class="tri">' +
       '<div class="tb"><h4>주요 주제</h4><ul class="tags">' + themes + '</ul></div>' +
       '<div class="tb"><h4>주요 인물</h4><ul class="people">' + people + '</ul></div>' +
@@ -558,6 +567,60 @@
     });
     document.title = meta.title === '성경 바로보기' ? '성경 바로보기' : meta.title + ' · 성경 바로보기';
     if (r.name === 'maps') loadMap();
+    if (r.name === 'book') mountChapters(r.n);
+  }
+
+  /* ---------------- chapter summaries ---------------- */
+  function jumpHTML(ch) {
+    if (ch < 12) return '';
+    var steps = [5, 10, 15, 20, 25], step = 25;
+    for (var i = 0; i < steps.length; i++) {
+      if (Math.ceil(ch / steps[i]) <= 8) { step = steps[i]; break; }
+    }
+    var out = '';
+    for (var a = 1; a <= ch; a += step) {
+      var e = Math.min(ch, a + step - 1);
+      out += '<button type="button" data-jump="' + a + '">' + (a === e ? a : a + '–' + e) + '</button>';
+    }
+    return '<div class="chjump" role="group" aria-label="장 구간 이동">' + out + '</div>';
+  }
+
+  function chListHTML(items) {
+    return items.map(function (it) {
+      return '<li class="chr" data-cs="' + it.c + '"><span class="cn">' + it.c + '</span>' +
+        '<div class="ct"><b>' + esc(it.t) + '</b><p>' + esc(it.s) + '</p></div></li>';
+    }).join('');
+  }
+
+  function mountChapters(n) {
+    var box = document.getElementById('chs');
+    var list = document.getElementById('chList');
+    if (!box || !list) return;
+
+    function paint(items) {
+      if (document.getElementById('chList') !== list) return; // 다른 화면으로 이동함
+      list.innerHTML = chListHTML(items);
+    }
+
+    if (chapterCache[n]) { paint(chapterCache[n]); return; }
+    list.innerHTML = '<li class="ch-skel">장별 요약을 불러오는 중…</li>';
+    fetch('data/chapters/' + num(n) + '.json').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      chapterCache[n] = d.items;
+      paint(d.items);
+    }).catch(function () {
+      if (document.getElementById('chList') !== list) return;
+      list.innerHTML = '<li class="ch-skel err">장별 요약을 불러오지 못했습니다.<button type="button" class="ch-retry" data-chretry="' + n + '">다시 시도</button></li>';
+    });
+  }
+
+  function jumpTo(ch) {
+    var el = document.querySelector('.chlist [data-cs="' + ch + '"]');
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + window.scrollY - 64;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }
 
   function go(hash) { location.hash = hash; }
@@ -578,8 +641,31 @@
 
   /* ---------------- interactions ---------------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('[data-check],[data-test],[data-tl],[data-map],[data-zoom],[data-fs],[data-theme-set],[data-sheet-close],[data-nav]') : null;
+    var t = e.target.closest ? e.target.closest('[data-check],[data-test],[data-tl],[data-map],[data-zoom],[data-fs],[data-theme-set],[data-sheet-close],[data-nav],[data-chview],[data-jump],[data-chretry]') : null;
     if (!t) return;
+
+    if (t.hasAttribute('data-jump')) {
+      e.preventDefault();
+      jumpTo(t.getAttribute('data-jump'));
+      var chips = t.parentNode.querySelectorAll('button');
+      Array.prototype.forEach.call(chips, function (b) { b.classList.toggle('on', b === t); });
+      return;
+    }
+    if (t.hasAttribute('data-chretry')) {
+      e.preventDefault();
+      mountChapters(+t.getAttribute('data-chretry'));
+      return;
+    }
+    if (t.hasAttribute('data-chview')) {
+      e.preventDefault();
+      UI.chView = t.getAttribute('data-chview');
+      var box = document.getElementById('chs');
+      if (box) box.classList.toggle('compact', UI.chView === 'title');
+      Array.prototype.forEach.call(document.querySelectorAll('#chs [data-chview]'), function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-chview') === UI.chView));
+      });
+      return;
+    }
 
     if (t.hasAttribute('data-check')) {
       e.preventDefault();
