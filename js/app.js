@@ -756,14 +756,28 @@
     if (rs) rs.textContent = readCount() + ' / 66권';
   }
 
+  var THEME_METAS = document.querySelectorAll('meta[name="theme-color"]');
   function applyPrefs() {
-    document.documentElement.setAttribute('data-theme', ST.prefs.theme);
+    var t = ST.prefs.theme;
+    document.documentElement.setAttribute('data-theme', t);
     document.documentElement.setAttribute('data-fs', ST.prefs.fs);
+    var dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (sb) sb.setAttribute('content', dark ? 'black' : 'default');
+    for (var i = 0; i < THEME_METAS.length; i++) {
+      if (i > 0) { THEME_METAS[i].remove(); continue; }
+      THEME_METAS[i].removeAttribute('media');
+      THEME_METAS[i].setAttribute('content', dark ? '#15110D' : '#FAF5EB');
+    }
   }
 
   /* ---------------- boot ---------------- */
   load();
   applyPrefs();
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', applyPrefs);
+  }
   render();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
